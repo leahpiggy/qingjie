@@ -1,11 +1,23 @@
-const version='paperlane-v4';
+const version='paperlane-v5';
 const shell=['./','./index.html','./style.css','./app.js','./engine.js','./library.js','./icons.js','./app.webmanifest','./assets/folio.svg','./assets/mark.svg','./assets/icon-192.png','./assets/icon-512.png','./vendor/pdf.min.mjs','./vendor/pdf.worker.min.mjs'];
 const scope=self.registration.scope;
 const local=new Set(shell.map(file=>new URL(file,scope).href));
 const ocr=new URL('../vendor/',scope).href;
 
 self.addEventListener('install',event=>{
-  event.waitUntil(caches.open(version).then(cache=>cache.addAll(shell)).then(()=>self.skipWaiting()));
+  // A new cache name alone still leaves the browser HTTP cache in play.
+  // Fetch one release consistently, then serve it through stable, relative paths.
+  event.waitUntil((async()=>{
+    const cache=await caches.open(version);
+    await Promise.all(shell.map(async file=>{
+      const key=new URL(file,scope);
+      const fresh=new URL(key);fresh.searchParams.set('release',version);
+      const response=await fetch(fresh,{cache:'reload'});
+      if(!response.ok)throw Error('Missing Paperlane asset: '+file);
+      await cache.put(key,response);
+    }));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate',event=>{
   event.waitUntil((async()=>{
