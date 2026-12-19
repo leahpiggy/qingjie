@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#f8f8f5">
+  <meta name="description" content="在手机和电脑上扫描、整理、签署和涂黑 PDF 与照片。文件在本机处理，免登录。">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data: blob:; worker-src 'self' blob:; connect-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icon-192.png">
+  <link rel="manifest" href="app.webmanifest">
+  <link rel="stylesheet" href="style.css">
+  <title>纸序 Paperlane · 文档工作台</title>
+</head>
+<body>
+  <section id="lobby">
+    <header class="mast"><div class="wrap">
+      <button class="brand" data-view="home"><img src="assets/mark.svg" alt="" width="39" height="39"><b>纸序</b><span>Paperlane</span></button>
+      <nav aria-label="主导航" id="nav">
+        <button data-view="home"><i data-i="home"></i>工作台</button>
+        <button data-view="tools"><i data-i="grid"></i>工具箱</button>
+        <button data-view="drafts"><i data-i="folder"></i>草稿箱</button>
+      </nav>
+      <div class="actions"><button class="local" data-do="about"><i data-i="shield"></i>本机处理</button><button class="icon" data-do="theme" aria-label="切换外观"></button><button class="icon" data-do="about" aria-label="使用帮助"><i data-i="help"></i></button></div>
+    </div></header>
+    <main class="wrap">
+      <section id="home">
+        <div class="hero">
+          <div class="hero-text">
+            <h1>从一份文件开始<span>。</span></h1>
+            <p><span class="wide">拖入 PDF 或图片，也可以直接粘贴截图</span><span class="narrow">支持 PDF、图片和拍照扫描</span></p>
+          </div>
+          <div class="hero-buttons">
+            <button data-do="pick" class="primary"><i data-i="plus"></i>选择文件</button>
+            <button data-do="camera" class="secondary"><i data-i="camera"></i>拍照扫描</button>
+          </div>
+          <img class="folio" alt="" src="assets/folio.svg">
+        </div>
+        <div class="section-title"><h2>快捷工具</h2><button class="link" data-view="tools">全部工具<i data-i="next"></i></button></div>
+        <div class="tools quick" id="quick"></div>
+        <div class="section-title"><h2>最近文稿</h2><button class="link" data-view="drafts">草稿箱<i data-i="next"></i></button></div>
+        <div class="doc-list" id="recent"></div>
+      </section>
+      <section id="tools" hidden>
+        <div class="view-title"><h1>工具箱</h1><label class="search"><i data-i="search"></i><input type="search" placeholder="搜索工具" aria-label="搜索工具" id="find" maxlength="40"></label></div>
+        <div id="catalog"></div>
+      </section>
+      <section id="drafts" hidden>
+        <div class="view-title"><h1>草稿箱</h1><button data-do="pick" class="primary"><i data-i="plus"></i>新建文稿</button></div>
+        <p class="muted">草稿只保存在这个浏览器里，包含原图和可编辑的标记。清除网站数据前请先导出。</p>
+        <div class="doc-list" id="saved"></div>
+      </section>
+    </main>
+  </section>
+  <section id="studio" hidden>
+    <header class="top">
+      <button class="icon" data-do="back" aria-label="返回工作台"><i data-i="back"></i></button>
+      <button class="title" data-do="rename"><span id="docname"></span><i data-i="pencil"></i></button>
+      <button class="icon" data-do="undo" aria-label="撤销"><i data-i="undo"></i></button>
+      <button class="icon" data-do="redo" aria-label="重做"><i data-i="redo"></i></button>
+      <button class="save" data-do="save" aria-label="保存草稿"><i data-i="save"></i><span>存草稿</span></button>
+      <button class="primary" data-do="export"><i data-i="export"></i>导出</button>
+    </header>
+    <aside id="rail">
+      <div class="rail-h"><b>页面</b><span id="count"></span></div>
+      <div id="pages"></div>
+      <button class="secondary" data-do="append" aria-label="添加页面"><i data-i="plus"></i><span>添加页面</span></button>
+    </aside>
+    <div id="work">
+      <div id="viewport" tabindex="0" aria-label="文稿预览">
+        <div id="stage">
+          <div id="sheet">
+            <canvas id="preview"></canvas>
+            <div id="overlay"></div>
+          </div>
+        </div>
+      </div>
+      <div id="zoom"><button class="icon" data-do="out" aria-label="缩小"><i data-i="minus"></i></button><button data-do="fit">适应</button><button class="icon" data-do="in" aria-label="放大"><i data-i="plus"></i></button></div>
+    </div>
+    <aside id="inspector">
+      <div class="tools-bar" id="toolbar" aria-label="页面工具"></div>
+      <div id="panel"></div>
+    </aside>
+  </section>
+  <input id="files" type="file" accept=".pdf,application/pdf,image/*" multiple hidden>
+  <input id="camera" type="file" accept="image/*" capture="environment" hidden>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div id="notice" role="status" hidden></div>
+  <div id="busy" hidden><div><div class="spinner"></div><p role="status"></p><button id="cancelJob" class="link" hidden>停止识别</button></div></div>
+  <div id="drop" hidden><i data-i="plus"></i><strong>松开即可添加文件</strong></div>
+  <noscript>请打开 JavaScript 后使用纸序。</noscript>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
