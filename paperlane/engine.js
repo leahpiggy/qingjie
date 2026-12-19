@@ -280,3 +280,10 @@ async function strips(pages,report){
   }
   return result;
 }
+
+// Preserve line breaks, indentation, Latin words, numbers and tab-separated columns.
+export function tidyOcr(text){
+  return text
+    .replace(/([\p{Script=Han}，。；：！？、（《「『]) +(?=[\p{Script=Han}，。；：！？、）》」』])/gu,'$1')
+    .replace(/(\p{Script=Han}) +([,.!?;:])(?= *\p{Script=Han}) */gu,'$1$2');
+}

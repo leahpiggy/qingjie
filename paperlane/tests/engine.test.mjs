@@ -60,3 +60,9 @@ test('file limit fails before reading any pixels',async()=>{
   await assert.rejects(importFiles(Array(25).fill(null),24,()=>{}),/24/);
   await assert.rejects(importFiles([{size:56*1024*1024}],24,()=>{}),/55 MB/);
 });
+
+test('OCR cleanup keeps Latin spaces, line breaks and tabular data',async()=>{
+  const {tidyOcr}=await import('../engine.js');
+  assert.equal(tidyOcr('设 计 委 托 确 认 书\nSTUDIO / PROJECT BRIEF\n金 额\t120 元'), '设计委托确认书\nSTUDIO / PROJECT BRIEF\n金额\t120 元');
+  assert.equal(tidyOcr('手 写 签 名 。 下 一 页\n中 文 , 测 试'),'手写签名。下一页\n中文,测试');
+});

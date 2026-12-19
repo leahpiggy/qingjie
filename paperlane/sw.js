@@ -1,4 +1,4 @@
-const version='paperlane-v3';
+const version='paperlane-v4';
 const shell=['./','./index.html','./style.css','./app.js','./engine.js','./library.js','./icons.js','./app.webmanifest','./assets/folio.svg','./assets/mark.svg','./assets/icon-192.png','./assets/icon-512.png','./vendor/pdf.min.mjs','./vendor/pdf.worker.min.mjs'];
 const scope=self.registration.scope;
 const local=new Set(shell.map(file=>new URL(file,scope).href));

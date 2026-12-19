@@ -281,3 +281,7 @@ textarea{min-height:150px;resize:vertical}
 .range input[type=checkbox]{accent-color:var(--accent);width:18px;height:18px;min-width:18px;flex:none;margin:0}
 .editing> #notice{bottom:auto;top:calc(72px + env(safe-area-inset-top))}
 @media(max-width:520px){.folio{right:-3%}.hero h1{letter-spacing:-.055em}}
+
+.ocr-original{font-size:13px;color:var(--muted)}
+.ocr-original summary{cursor:pointer}
+.ocr-original pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--soft);border-radius:10px;padding:12px;max-height:160px;overflow:auto;user-select:text}

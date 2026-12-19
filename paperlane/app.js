@@ -1,6 +1,6 @@
 import {icon,hydrate} from './icons.js';
 import {sample,library,recognize} from './library.js';
-import {clamp,tick,surface,resize,release,detect,corners,validQuad,rectify,render,makePage,importFiles,output} from './engine.js';
+import {clamp,tick,surface,resize,release,detect,corners,validQuad,rectify,render,makePage,importFiles,output,tidyOcr} from './engine.js';
 
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -432,8 +432,10 @@ commands.recognize=()=>{
     try{result=await Promise.race([recognize(page(),lang,report,abort.signal),cancel])}
     finally{clearTimeout(timeout);button.hidden=true;button.onclick=null}
     if(!result)throw Error('没有识别到文字，请试试先裁边、增强');
-    modal('识别结果',hint('请核对识别内容，可直接修改。')+'<textarea id="result" rows="10" aria-label="识别结果"></textarea>',btn('textFile','保存 TXT','download')+btn('copyText','复制','copy','primary'));
-    $('#result').value=result;
+    const cleaned=tidyOcr(result);
+    const original=cleaned===result?'':'<details class="ocr-original"><summary>查看清理空格前的原文</summary><pre>'+esc(result)+'</pre></details>';
+    modal('识别结果',hint('请核对识别内容，可直接修改。')+'<textarea id="result" rows="10" aria-label="识别结果"></textarea>'+original,btn('textFile','保存 TXT','download')+btn('copyText','复制','copy','primary'));
+    $('#result').value=cleaned;
   });
 };
 commands.copyText=async()=>{try{await navigator.clipboard.writeText($('#result').value);toast('已复制')}catch{$('#result').select();toast('已选中，请手动复制')}};
