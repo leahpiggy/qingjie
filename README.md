@@ -2,6 +2,8 @@
 
 面向 iPhone 的移动优先 PWA，核心处理尽量在浏览器本地完成。
 
+在线使用：https://leahpiggy.github.io/qingjie/
+
 ## 已实现
 
 - A4 文档扫描：自动找边、手动调角、透视矫正、彩色/灰度/黑白增强
